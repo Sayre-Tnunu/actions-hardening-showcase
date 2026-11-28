@@ -1,0 +1,25 @@
+# Excerpt, lines 75-95 of action.yml in tj-actions/branch-names v8.2.1
+# Source: https://github.com/tj-actions/branch-names/blob/v8.2.1/action.yml#L75-L95 (MIT License, Copyright tj-actions)
+# The eval on lines 79-81 is CVE-2025-54416 (GHSA-gq52-6phf-x2r6).
+
+            HEAD_REF=${HEAD_REF//\//-}
+            REF_BRANCH=${REF_BRANCH//\//-}
+          fi
+
+          echo "base_ref_branch=$(eval printf "%s" "$BASE_REF")" >> "$GITHUB_OUTPUT"
+          echo "head_ref_branch=$(eval printf "%s" "$HEAD_REF")" >> "$GITHUB_OUTPUT"
+          echo "ref_branch=$(eval printf "%s" "$REF_BRANCH")" >> "$GITHUB_OUTPUT"
+        else
+          BASE_REF=$(printf "%q" "$GITHUB_EVENT_BASE_REF")
+          BASE_REF=${BASE_REF/refs\/heads\/$INPUTS_STRIP_TAG_PREFIX/}
+          
+          # Replace slashes with hyphens if enabled
+          if [[ "$INPUTS_REPLACE_SLASHES" == "true" ]]; then
+            BASE_REF=${BASE_REF//\//-}
+          fi
+          
+          echo "base_ref_branch=$(eval printf "%s" "$BASE_REF")" >> "$GITHUB_OUTPUT"
+        fi
+      shell: bash
+    - id: current_branch
+      env:

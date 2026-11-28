@@ -1,0 +1,33 @@
+# INTENTIONALLY VULNERABLE. For demos only.
+#
+# Uses tj-actions/branch-names v8.2.1, which is affected by
+# CVE-2025-54416 (GHSA-gq52-6phf-x2r6, critical). The action un-escapes the
+# branch name with `eval`, so the output can contain live shell syntax. The
+# last step below then drops that output into a shell command, which runs it.
+#
+# Safety: this workflow only runs when someone with write access starts it by
+# hand (workflow_dispatch). It never runs on pull requests, so outside
+# contributors cannot trigger it. The token is read-only and there are no
+# secrets in this repo.
+
+name: "1. Upstream v8.2.1 (vulnerable)"
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  show-branch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get branch name (upstream tj-actions, v8.2.1)
+        id: branch
+        uses: tj-actions/branch-names@dde14ac574a8b9b1cedc59a1cf312788af43d8d8 # v8.2.1
+
+      # The common pattern that turns the flaw into code execution: the action
+      # output is interpolated straight into a shell command.
+      - name: Print the branch name
+        run: |
+          echo "Running on branch: ${{ steps.branch.outputs.current_branch }}"

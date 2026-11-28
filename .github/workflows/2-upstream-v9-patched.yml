@@ -1,0 +1,23 @@
+# The maintainer's fix. tj-actions/branch-names v9 removed the `eval` that
+# caused CVE-2025-54416. Compare with workflow 3: Chainguard's hardening agent
+# reviewed this same v9 and still found and fixed 7 issues.
+
+name: "2. Upstream v9 (maintainer's CVE fix)"
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  show-branch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get branch name (upstream tj-actions, v9)
+        id: branch
+        uses: tj-actions/branch-names@5250492686b253f06fa55861556d1027b067aeb5 # v9
+
+      - name: Print the branch name
+        run: |
+          echo "Running on branch: ${{ steps.branch.outputs.current_branch }}"

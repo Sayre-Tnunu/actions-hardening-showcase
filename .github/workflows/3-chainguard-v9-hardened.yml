@@ -1,0 +1,28 @@
+# The Chainguard version. The only change from workflows 1 and 2 is the uses:
+# line, so any difference in behavior comes from the action, not the workflow.
+# See HARDENING.md in chainguard-actions/tj-actions-branch-names (v9 branch)
+# for the 7 findings Chainguard fixed on top of the maintainer's v9.
+#
+# Note: the last step still interpolates ${{ }} into the shell, on purpose, to
+# keep the comparison fair. In real workflows, pass outputs through env:
+# instead. See README.md, "Your own workflow code".
+
+name: "3. Chainguard v9 (hardened)"
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  show-branch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get branch name (Chainguard hardened, v9)
+        id: branch
+        uses: chainguard-actions/tj-actions-branch-names@41de507a6ddce00a1a79767498c7bcc44930dd15 # v9
+
+      - name: Print the branch name
+        run: |
+          echo "Running on branch: ${{ steps.branch.outputs.current_branch }}"
