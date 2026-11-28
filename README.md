@@ -75,14 +75,49 @@ This proves the flaw with a harmless payload that only prints a word.
    These outputs come from simulating each version's logic in bash. Confirm them
    on your first real run before showing anyone.
 
-4. Delete the branch afterward:
-
-   ```sh
-   git push origin --delete '$({echo,INJECTED-CODE-RAN})'
-   ```
+4. Clean up right away. See [After the demo](#after-the-demo).
 
 In the real attack, the branch name downloads and runs a script. With a
 privileged workflow, that script can read secrets or push code.
+
+Never check out the demo branch locally. Some shell prompt themes evaluate the
+current branch name, which would run the payload on your laptop. The commands
+here create and delete the branch without checking it out.
+
+## After the demo
+
+- [ ] **Delete the demo branch.** Other tools that list branch names, like bots
+      or scripts, could run the name as a command too.
+
+      ```sh
+      git push origin --delete '$({echo,INJECTED-CODE-RAN})'
+      ```
+
+- [ ] **Prune your local copy** in case you fetched the branch:
+
+      ```sh
+      git fetch --prune
+      ```
+
+- [ ] **Optional: disable the vulnerable workflow** until the next demo:
+
+      ```sh
+      gh workflow disable "1. Upstream v8.2.1 (vulnerable)"
+      ```
+
+      Re-enable it before you present again:
+
+      ```sh
+      gh workflow enable "1. Upstream v8.2.1 (vulnerable)"
+      ```
+
+- [ ] **Optional: delete the demo runs.** The run logs keep the payload text.
+      That's harmless and can be useful evidence, but you can remove them from
+      the Actions tab or with `gh run delete <run-id>`.
+
+Keep these rules for as long as the repo exists: no secrets, a read-only
+workflow token, and manual triggers only. Adding any of those back is what
+would make the vulnerable workflow dangerous.
 
 ## Your own workflow code
 
